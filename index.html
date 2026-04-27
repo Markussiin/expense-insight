@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Expense Insight</title>
+    <link rel="stylesheet" href="src/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">EI</div>
+          <div>
+            <h1>Expense Insight</h1>
+            <p>Local CSV finance lab</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="tab is-active" type="button" data-view="dashboard">Dashboard</button>
+          <button class="tab" type="button" data-view="import">Import</button>
+          <button class="tab" type="button" data-view="transactions">Transactions</button>
+          <button class="tab" type="button" data-view="rules">Rules</button>
+          <button class="tab" type="button" data-view="budgets">Budgets</button>
+          <button class="tab" type="button" data-view="settings">Settings</button>
+        </nav>
+
+        <section class="sidebar-panel">
+          <h2>Period</h2>
+          <label>
+            Month
+            <select id="monthSelect"></select>
+          </label>
+          <label>
+            Category
+            <select id="categoryFilter"></select>
+          </label>
+          <label>
+            Search
+            <input id="searchInput" type="search" placeholder="Merchant or note">
+          </label>
+        </section>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Private browser storage</p>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="loadSample">Sample Data</button>
+            <button type="button" id="exportState">Export</button>
+            <label class="file-button">
+              Import State
+              <input id="importState" type="file" accept="application/json">
+            </label>
+          </div>
+        </header>
+
+        <section class="view is-active" id="dashboardView">
+          <div class="metric-grid" id="metricGrid"></div>
+          <div class="dashboard-grid">
+            <section class="panel chart-panel">
+              <div class="panel-header">
+                <h3>Cash Flow</h3>
+                <span id="cashFlowLabel"></span>
+              </div>
+              <canvas id="cashFlowChart" width="860" height="320"></canvas>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Category Mix</h3>
+              </div>
+              <canvas id="categoryChart" width="420" height="320"></canvas>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Budget Watch</h3>
+              </div>
+              <div class="stack-list" id="budgetWatch"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Anomalies</h3>
+              </div>
+              <div class="stack-list" id="anomalyList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="importView">
+          <div class="split-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Paste CSV</h3>
+              </div>
+              <textarea id="csvText" rows="16" spellcheck="false" placeholder="Date,Description,Amount"></textarea>
+              <div class="button-row">
+                <button class="primary" type="button" id="parseCsv">Preview Import</button>
+                <button type="button" id="sampleCsv">Use Sample CSV</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Import Preview</h3>
+                <button class="primary" type="button" id="commitImport" disabled>Commit</button>
+              </div>
+              <div id="importPreview" class="preview-box"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="transactionsView">
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Transactions</h3>
+              <button type="button" id="clearTransactions">Clear Transactions</button>
+            </div>
+            <div class="transaction-table" id="transactionTable"></div>
+          </section>
+        </section>
+
+        <section class="view" id="rulesView">
+          <div class="split-grid">
+            <form class="panel form-panel" id="ruleForm">
+              <div class="panel-header">
+                <h3>Add Rule</h3>
+              </div>
+              <label>
+                Match text
+                <input name="pattern" type="text" maxlength="80" required placeholder="grocery">
+              </label>
+              <label>
+                Category
+                <select name="categoryId" required></select>
+              </label>
+              <button class="primary" type="submit">Add Rule</button>
+            </form>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Categorization Rules</h3>
+              </div>
+              <div class="stack-list" id="ruleList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="budgetsView">
+          <div class="split-grid">
+            <form class="panel form-panel" id="budgetForm">
+              <div class="panel-header">
+                <h3>Set Budget</h3>
+              </div>
+              <label>
+                Category
+                <select name="categoryId" required></select>
+              </label>
+              <label>
+                Monthly limit
+                <input name="limit" type="number" min="0" step="10" required>
+              </label>
+              <button class="primary" type="submit">Save Budget</button>
+            </form>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Monthly Budgets</h3>
+              </div>
+              <div class="stack-list" id="budgetList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView">
+          <div class="split-grid">
+            <form class="panel form-panel" id="categoryForm">
+              <div class="panel-header">
+                <h3>Add Category</h3>
+              </div>
+              <label>
+                Name
+                <input name="name" type="text" maxlength="36" required>
+              </label>
+              <label>
+                Color
+                <input name="color" type="color" value="#2563eb">
+              </label>
+              <button class="primary" type="submit">Add Category</button>
+            </form>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Storage</h3>
+              </div>
+              <div class="danger-zone">
+                <p>Data stays in this browser unless you export it.</p>
+                <button type="button" id="resetData">Reset App Data</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">No records yet.</div>
+    </template>
+
+    <script src="src/expense-insight.bundle.js"></script>
+  </body>
+</html>
+
